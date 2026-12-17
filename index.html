@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BozorMarket — Onlayn Marketpleys</title>
+    <!-- AOS Animation CSS -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <style>
+        /* Reset & Variables (Uzum Market Inspired) */
+        :root {
+            --primary: #7000ff;
+            --primary-hover: #5b00d1;
+            --primary-light: #f0e6ff;
+            --accent-yellow: #ffff00;
+            --bg-body: #f4f5f7;
+            --bg-white: #ffffff;
+            --text-main: #1f2026;
+            --text-muted: #76797f;
+            --border: #e5e7eb;
+            --danger: #f43f5e;
+            --success: #10b981;
+            --radius: 12px;
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.1);
+            --transition: all 0.25s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        html { scroll-behavior: smooth; }
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        a { text-decoration: none; color: inherit; }
+        button { font-family: inherit; cursor: pointer; border: none; background: none; }
+        .container { max-width: 1280px; margin: 0 auto; padding: 0 16px; }
+
+        /* Top Utility Bar */
+        .top-bar {
+            background-color: #f0f2f5;
+            font-size: 13px;
+            color: var(--text-muted);
+            padding: 6px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .top-bar .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .city-select {
+            background: transparent;
+            border: none;
+            font-weight: 600;
+            color: var(--text-main);
+            cursor: pointer;
+            outline: none;
+        }
+
+        /* Main Header */
+        .header {
+            background: var(--bg-white);
+            box-shadow: var(--shadow-sm);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .header-main {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 14px 0;
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        .logo span { color: var(--text-main); }
+
+        .catalog-btn {
+            background: var(--primary-light);
+            color: var(--primary);
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+        .catalog-btn:hover { background: #e2d1ff; }
+
+        .search-box {
+            flex: 1;
+            display: flex;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+            transition: var(--transition);
+        }
+        .search-box:focus-within { border-color: var(--primary); }
+        .search-box input {
+            flex: 1;
+            border: none;
+            padding: 10px 14px;
+            font-size: 14px;
+            outline: none;
+        }
+        .search-box button {
+            background: var(--bg-body);
+            padding: 0 18px;
+            font-weight: 600;
+            color: var(--text-main);
+            border-left: 1px solid var(--border);
+        }
+        .search-box button:hover { background: var(--primary); color: #fff; }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .action-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            padding: 8px 12px;
+            border-radius: 8px;
+            position: relative;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+        .action-btn:hover { background: var(--bg-body); }
+        .badge {
+            background: var(--primary);
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 20px;
+        }
+
+        /* Category Pills Bar */
+        .categories-bar {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding: 10px 0 14px;
+            scrollbar-width: none;
+        }
+        .categories-bar::-webkit-scrollbar { display: none; }
+        .cat-pill {
+            padding: 6px 14px;
+            border-radius: 20px;
+            background: var(--bg-body);
+            color: var(--text-main);
+            font-size: 13px;
+            font-weight: 500;
+            white-space: nowrap;
+            transition: var(--transition);
+        }
+        .cat-pill:hover, .cat-pill.active {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        /* Page Sections */
+        .page-section { display: none; padding: 24px 0 48px; }
+        .page-section.active { display: block; }
+
+        /* Hero Slider */
+        .hero-slider {
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 32px;
+            box-shadow: var(--shadow-sm);
+            height: 360px;
+        }
+        .slide {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            padding: 40px 60px;
+            color: #fff;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            pointer-events: none;
+        }
+        .slide.active { opacity: 1; pointer-events: auto; }
+        .slide-1 { background: linear-gradient(120deg, #7000ff 0%, #a855f7 100%); }
+        .slide-2 { background: linear-gradient(120deg, #0f172a 0%, #3b82f6 100%); }
+        .slide-3 { background: linear-gradient(120deg, #db2777 0%, #f59e0b 100%); }
+        .slide-content { max-width: 560px; }
+        .slide-content h1 { font-size: 2.6rem; font-weight: 800; line-height: 1.15; margin-bottom: 12px; }
+        .slide-content p { font-size: 1.1rem; opacity: 0.92; margin-bottom: 24px; }
+        .btn-white {
+            background: #fff;
+            color: var(--text-main);
+            padding: 12px 26px;
+            border-radius: 8px;
+            font-weight: 700;
+            display: inline-block;
+            transition: var(--transition);
+        }
+        .btn-white:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+
+        .slider-dots {
+            position: absolute;
+            bottom: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+        }
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.45);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .dot.active { width: 26px; border-radius: 6px; background: #fff; }
+
+        /* Section Title */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .section-header h2 { font-size: 24px; font-weight: 800; }
+        .link-btn { color: var(--primary); font-weight: 600; font-size: 14px; }
+        .link-btn:hover { text-decoration: underline; }
+
+        /* Products Grid */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 20px;
+        }
+        .product-card {
+            background: var(--bg-white);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            transition: var(--transition);
+            position: relative;
+        }
+        .product-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+
+        .card-img-wrap {
+            position: relative;
+            height: 210px;
+            background: #f8fafc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+            cursor: pointer;
+        }
+        .card-img-wrap img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            transition: transform 0.3s ease;
+        }
+        .product-card:hover .card-img-wrap img { transform: scale(1.05); }
+
+        .wishlist-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+        .wishlist-btn.active { color: var(--danger); }
+
+        .discount-tag {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            background: var(--primary);
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 6px;
+        }
+
+        .card-body {
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+        .card-title {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 6px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        .card-rating { font-size: 12px; color: var(--text-muted); margin-bottom: 8px; }
+        .card-rating span { color: #f59e0b; font-weight: 700; }
+
+        .installment-pill {
+            display: inline-block;
+            background: var(--accent-yellow);
+            color: #111;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            width: fit-content;
+        }
+
+        .card-footer {
+            margin-top: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .price-old {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-decoration: line-through;
+            display: block;
+        }
+        .price-now { font-size: 16px; font-weight: 800; color: var(--text-main); }
+        .add-cart-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1.5px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            transition: var(--transition);
+        }
+        .add-cart-btn:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+        /* Drawers & Modals */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.45);
+            z-index: 2000;
+            display: none;
+        }
+        .overlay.active { display: block; }
+
+        .drawer {
+            position: fixed;
+            top: 0;
+            right: -420px;
+            width: 100%;
+            max-width: 400px;
+            height: 100vh;
+            background: var(--bg-white);
+            z-index: 2001;
+            display: flex;
+            flex-direction: column;
+            transition: right 0.3s ease;
+            box-shadow: -4px 0 24px rgba(0,0,0,0.15);
+        }
+        .drawer.active { right: 0; }
+        .drawer-header {
+            padding: 18px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .drawer-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px 20px;
+        }
+        .drawer-footer {
+            padding: 18px 20px;
+            border-top: 1px solid var(--border);
+            background: var(--bg-white);
+        }
+
+        .cart-item {
+            display: flex;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .cart-item img {
+            width: 68px;
+            height: 68px;
+            object-fit: contain;
+            background: #f8fafc;
+            border-radius: 8px;
+            padding: 4px;
+        }
+        .cart-item-info { flex: 1; }
+        .cart-item-title { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+        .cart-item-price { font-size: 14px; font-weight: 800; color: var(--primary); }
+        .qty-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 6px;
+        }
+        .qty-btn {
+            width: 24px;
+            height: 24px;
+            border-radius: 4px;
+            background: var(--bg-body);
+            font-weight: 700;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 15px;
+            transition: var(--transition);
+        }
+        .btn-primary:hover { background: var(--primary-hover); }
+
+        /* Quick View Modal */
+        .modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.95);
+            background: var(--bg-white);
+            width: 92%;
+            max-width: 760px;
+            border-radius: 16px;
+            z-index: 2002;
+            padding: 24px;
+            display: none;
+            box-shadow: var(--shadow-md);
+        }
+        .modal.active { display: block; transform: translate(-50%, -50%) scale(1); }
+        .modal-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 24px;
+            align-items: center;
+        }
+        .modal-img {
+            width: 100%;
+            max-height: 300px;
+            object-fit: contain;
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        /* Contact Page */
+        .contact-card {
+            background: var(--bg-white);
+            border-radius: 16px;
+            padding: 36px;
+            box-shadow: var(--shadow-sm);
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 36px;
+        }
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+        }
+        .form-group input:focus, .form-group textarea:focus { border-color: var(--primary); }
+
+        /* Status & Footer */
+        .status-msg { grid-column: 1 / -1; text-align: center; padding: 50px 20px; color: var(--text-muted); }
+        .spinner {
+            width: 36px;
+            height: 36px;
+            border: 4px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 12px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .footer {
+            margin-top: auto;
+            background: var(--bg-white);
+            border-top: 1px solid var(--border);
+            padding: 32px 0;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-main { flex-wrap: wrap; }
+            .search-box { order: 3; width: 100%; flex: none; }
+            .hero-slider { height: 280px; }
+            .slide { padding: 24px; }
+            .slide-content h1 { font-size: 1.7rem; }
+            .modal-grid, .contact-card { grid-template-columns: 1fr; }
+            .action-btn span.label { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Bar -->
+    <div class="top-bar">
+        <div class="container">
+            <div>
+                Shahar:
+                <select class="city-select">
+                    <option>Toshkent</option>
+                    <option>Samarqand</option>
+                    <option>Buxoro</option>
+                    <option>Farg'ona</option>
+                </select>
+                &nbsp;|&nbsp; Topshirish punktlari
+            </div>
+            <div>Buyurtmangizni 1 kunda bepul yetkazib beramiz! &nbsp;|&nbsp; <a href="javascript:void(0)" onclick="showPage('contact')" style="color:#7000ff; font-weight:600;">Aloqa</a></div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-main">
+                <div class="logo" onclick="showPage('home')">Bozor<span>Market</span></div>
+                <button class="catalog-btn" onclick="showPage('products')">☰ Katalog</button>
+                <div class="search-box">
+                    <input type="text" id="search-input" placeholder="Mahsulotlar va turkumlar izlash">
+                    <button onclick="handleSearch()">Qidirish</button>
+                </div>
+                <div class="header-actions">
+                    <button class="action-btn" onclick="showWishlist()">♡ <span class="label">Saralangan</span> <span class="badge" id="wish-badge">0</span></button>
+                    <button class="action-btn" onclick="openCart()">🛒 <span class="label">Savat</span> <span class="badge" id="cart-badge">0</span></button>
+                </div>
+            </div>
+            <div class="categories-bar" id="categories-bar"></div>
+        </div>
+    </header>
+
+    <!-- HOME PAGE -->
+    <main id="page-home" class="page-section active">
+        <div class="container">
+            <div class="hero-slider">
+                <div class="slide slide-1 active">
+                    <div class="slide-content">
+                        <h1>Katta chegirmalar mavsumi!</h1>
+                        <p>Eng ommabop mahsulotlarni muddatli to'lov va bepul yetkazib berish bilan xarid qiling.</p>
+                        <button class="btn-white" onclick="showPage('products')">Xaridni boshlash</button>
+                    </div>
+                </div>
+                <div class="slide slide-2">
+                    <div class="slide-content">
+                        <h1>1 kunda bepul yetkazib berish</h1>
+                        <p>Toshkent va barcha viloyatlardagi topshirish punktlariga tez va ishonchli yetkazma.</p>
+                        <button class="btn-white" onclick="showPage('products')">Katalogni ko'rish</button>
+                    </div>
+                </div>
+                <div class="slide slide-3">
+                    <div class="slide-content">
+                        <h1>Muddatli to'lov 0%</h1>
+                        <p>Hozir oling, 12 oy davomida qulay bo'lib to'lang!</p>
+                        <button class="btn-white" onclick="showPage('products')">Batafsil</button>
+                    </div>
+                </div>
+                <div class="slider-dots">
+                    <span class="dot active" onclick="setSlide(0)"></span>
+                    <span class="dot" onclick="setSlide(1)"></span>
+                    <span class="dot" onclick="setSlide(2)"></span>
+                </div>
+            </div>
+
+            <div class="section-header">
+                <h2>Mashhur mahsulotlar</h2>
+                <button class="link-btn" onclick="showPage('products')">Barchasini ko'rish →</button>
+            </div>
+            <div class="products-grid" id="home-products">
+                <div class="status-msg"><div class="spinner"></div>Mahsulotlar yuklanmoqda...</div>
+            </div>
+        </div>
+    </main>
+
+    <!-- PRODUCTS PAGE -->
+    <main id="page-products" class="page-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 id="products-title">Barcha mahsulotlar</h2>
+                <button class="link-btn" onclick="showPage('home')">← Bosh sahifaga</button>
+            </div>
+            <div class="products-grid" id="all-products">
+                <div class="status-msg"><div class="spinner"></div>Mahsulotlar yuklanmoqda...</div>
+            </div>
+        </div>
+    </main>
+
+    <!-- CONTACT PAGE -->
+    <main id="page-contact" class="page-section">
+        <div class="container">
+            <div class="section-header"><h2>Biz bilan bog'lanish</h2></div>
+            <div class="contact-card">
+                <div>
+                    <h3 style="margin-bottom:12px;">Aloqa ma'lumotlari</h3>
+                    <p style="color:#64748b; margin-bottom:20px;">Savollaringiz bo'lsa bizga xabar qoldiring.</p>
+                    <p><strong>Manzil:</strong> Toshkent shahri, Shayxontohur tumani</p>
+                    <p style="margin-top:8px;"><strong>Email:</strong> support@bozormarket.uz</p>
+                    <p style="margin-top:8px;"><strong>Ish vaqti:</strong> Har kuni, 09:00 - 21:00</p>
+                </div>
+                <form id="contact-form">
+                    <div class="form-group">
+                        <label>Ismingiz</label>
+                        <input type="text" required placeholder="Ismingizni kiriting">
+                    </div>
+                    <div class="form-group">
+                        <label>Email yoki telefon</label>
+                        <input type="text" required placeholder="+998 90 123 45 67">
+                    </div>
+                    <div class="form-group">
+                        <label>Xabar</label>
+                        <textarea rows="4" required placeholder="Xabaringizni yozing..."></textarea>
+                    </div>
+                    <button type="submit" class="btn-primary">Yuborish</button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <!-- Overlay, Cart Drawer & Quick View Modal -->
+    <div class="overlay" id="overlay" onclick="closeAll()"></div>
+    <aside class="drawer" id="cart-drawer">
+        <div class="drawer-header">
+            <h3>Savatcha</h3>
+            <button onclick="closeAll()" style="font-size:20px;">✕</button>
+        </div>
+        <div class="drawer-body" id="cart-items"></div>
+        <div class="drawer-footer">
+            <div style="display:flex; justify-content:space-between; font-weight:800; font-size:16px; margin-bottom:12px;">
+                <span>Jami:</span>
+                <span id="cart-total">0 so'm</span>
+            </div>
+            <button class="btn-primary" onclick="checkout()">Buyurtma berish</button>
+        </div>
+    </aside>
+
+    <div class="modal" id="quick-modal">
+        <button onclick="closeAll()" style="position:absolute; top:14px; right:16px; font-size:20px;">✕</button>
+        <div class="modal-grid" id="modal-body"></div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">&copy; 2026 <strong>BozorMarket</strong>. Barcha huquqlar himoyalangan.</div>
+    </footer>
+
+    <!-- AOS Animation JS -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        // API URL (keyinchalik o'zingizning API bilan almashtirishingiz mumkin)
+        const API_URL = "https://dummyjson.com/products?limit=30";
+
+        let allProducts = [];
+        let cart = JSON.parse(localStorage.getItem("bozormarket_cart") || "[]");
+        let wishlist = JSON.parse(localStorage.getItem("bozormarket_wish") || "[]");
+        let currentSlide = 0;
+
+        const formatUZS = (usd) => {
+            const uzs = Math.round(usd * 12800);
+            return uzs.toLocaleString("ru-RU") + " so'm";
+        };
+
+        function escapeHtml(text) {
+            const div = document.createElement("div");
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function showPage(page) {
+            document.querySelectorAll(".page-section").forEach(el => el.classList.remove("active"));
+            const target = document.getElementById(`page-${page}`);
+            if (target) target.classList.add("active");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            if (typeof AOS !== "undefined") setTimeout(() => AOS.refreshHard(), 100);
+        }
+
+        function setSlide(index) {
+            const slides = document.querySelectorAll(".slide");
+            const dots = document.querySelectorAll(".dot");
+            slides.forEach(s => s.classList.remove("active"));
+            dots.forEach(d => d.classList.remove("active"));
+            currentSlide = (index + slides.length) % slides.length;
+            slides[currentSlide].classList.add("active");
+            dots[currentSlide].classList.add("active");
+        }
+
+        async function loadProducts() {
+            try {
+                const res = await fetch(API_URL);
+                if (!res.ok) throw new Error("API xatosi");
+                const data = await res.json();
+                allProducts = data.products || [];
+
+                renderCategoryPills();
+                renderProducts(allProducts.slice(0, 10), "home-products");
+                renderProducts(allProducts, "all-products");
+                updateBadges();
+                if (typeof AOS !== "undefined") AOS.refresh();
+            } catch (e) {
+                const err = `<div class="status-msg">Ma'lumotlarni yuklashda xatolik yuz berdi. Internet ulanishini tekshiring.</div>`;
+                document.getElementById("home-products").innerHTML = err;
+                document.getElementById("all-products").innerHTML = err;
+            }
+        }
+
+        function renderCategoryPills() {
+            const bar = document.getElementById("categories-bar");
+            const cats = [...new Set(allProducts.map(p => p.category))];
+            bar.innerHTML = `<button class="cat-pill active" onclick="filterByCategory('all', this)">Barchasi</button>` +
+                cats.map(cat => `<button class="cat-pill" onclick="filterByCategory('${cat}', this)">${cat.charAt(0).toUpperCase() + cat.slice(1)}</button>`).join("");
+        }
+
+        function filterByCategory(cat, btn) {
+            document.querySelectorAll(".cat-pill").forEach(p => p.classList.remove("active"));
+            if (btn) btn.classList.add("active");
+            showPage("products");
+            const filtered = cat === "all" ? allProducts : allProducts.filter(p => p.category === cat);
+            renderProducts(filtered, "all-products");
+            document.getElementById("products-title").textContent =
+                cat === "all" ? "Barcha mahsulotlar" : cat.charAt(0).toUpperCase() + cat.slice(1);
+        }
+
+        function handleSearch() {
+            const q = document.getElementById("search-input").value.trim().toLowerCase();
+            showPage("products");
+            const filtered = allProducts.filter(p =>
+                p.title.toLowerCase().includes(q) || (p.description && p.description.toLowerCase().includes(q))
+            );
+            renderProducts(filtered, "all-products");
+            document.getElementById("products-title").textContent = q ? `"${q}" bo'yicha natijalar` : "Barcha mahsulotlar";
+        }
+
+        function renderProducts(list, containerId) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            if (list.length === 0) {
+                container.innerHTML = `<div class="status-msg">Hech qanday mahsulot topilmadi.</div>`;
+                return;
+            }
+            container.innerHTML = list.map((p, i) => {
+                const isWished = wishlist.includes(p.id);
+                const monthly = formatUZS(p.price / 12);
+                const oldPrice = p.discountPercentage ? formatUZS(p.price / (1 - p.discountPercentage / 100)) : "";
+                return `
+                <article class="product-card" data-aos="fade-up" data-aos-delay="${(i % 5) * 60}">
+                    <div class="card-img-wrap" onclick="openQuickView(${p.id})">
+                        ${p.discountPercentage ? `<span class="discount-tag">-${Math.round(p.discountPercentage)}%</span>` : ""}
+                        <button class="wishlist-btn ${isWished ? "active" : ""}" onclick="event.stopPropagation(); toggleWishlist(${p.id}, this)">${isWished ? "♥" : "♡"}</button>
+                        <img src="${escapeHtml(p.thumbnail)}" alt="${escapeHtml(p.title)}" loading="lazy">
+                    </div>
+                    <div class="card-body">
+                        <h3 class="card-title" onclick="openQuickView(${p.id})">${escapeHtml(p.title)}</h3>
+                        <div class="card-rating"><span>★ ${Number(p.rating || 0).toFixed(1)}</span> (${p.stock || 12} ta bor)</div>
+                        <span class="installment-pill">${monthly} / oyiga</span>
+                        <div class="card-footer">
+                            <div>
+                                ${oldPrice ? `<span class="price-old">${oldPrice}</span>` : ""}
+                                <span class="price-now">${formatUZS(p.price)}</span>
+                            </div>
+                            <button class="add-cart-btn" title="Savatga qo'shish" onclick="addToCart(${p.id})">🛒</button>
+                        </div>
+                    </div>
+                </article>`;
+            }).join("");
+            if (typeof AOS !== "undefined") AOS.refresh();
+        }
+
+        function toggleWishlist(id, btn) {
+            if (wishlist.includes(id)) {
+                wishlist = wishlist.filter(x => x !== id);
+                if (btn) { btn.classList.remove("active"); btn.textContent = "♡"; }
+            } else {
+                wishlist.push(id);
+                if (btn) { btn.classList.add("active"); btn.textContent = "♥"; }
+            }
+            localStorage.setItem("bozormarket_wish", JSON.stringify(wishlist));
+            updateBadges();
+        }
+
+        function showWishlist() {
+            showPage("products");
+            const items = allProducts.filter(p => wishlist.includes(p.id));
+            renderProducts(items, "all-products");
+            document.getElementById("products-title").textContent = "Saralangan mahsulotlar";
+        }
+
+        function addToCart(id) {
+            const existing = cart.find(item => item.id === id);
+            if (existing) existing.qty += 1;
+            else cart.push({ id, qty: 1 });
+            saveCart();
+            openCart();
+        }
+
+        function changeQty(id, delta) {
+            const item = cart.find(x => x.id === id);
+            if (!item) return;
+            item.qty += delta;
+            if (item.qty <= 0) cart = cart.filter(x => x.id !== id);
+            saveCart();
+            renderCart();
+        }
+
+        function saveCart() {
+            localStorage.setItem("bozormarket_cart", JSON.stringify(cart));
+            updateBadges();
+        }
+
+        function updateBadges() {
+            const totalQty = cart.reduce((sum, i) => sum + i.qty, 0);
+            document.getElementById("cart-badge").textContent = totalQty;
+            document.getElementById("wish-badge").textContent = wishlist.length;
+        }
+
+        function openCart() {
+            renderCart();
+            document.getElementById("overlay").classList.add("active");
+            document.getElementById("cart-drawer").classList.add("active");
+        }
+
+        function closeAll() {
+            document.getElementById("overlay").classList.remove("active");
+            document.getElementById("cart-drawer").classList.remove("active");
+            document.getElementById("quick-modal").classList.remove("active");
+        }
+
+        function renderCart() {
+            const body = document.getElementById("cart-items");
+            const totalEl = document.getElementById("cart-total");
+            if (cart.length === 0) {
+                body.innerHTML = `<div class="status-msg">Savatchangiz bo'sh.</div>`;
+                totalEl.textContent = "0 so'm";
+                return;
+            }
+            let totalUsd = 0;
+            body.innerHTML = cart.map(item => {
+                const p = allProducts.find(x => x.id === item.id);
+                if (!p) return "";
+                totalUsd += p.price * item.qty;
+                return `
+                <div class="cart-item">
+                    <img src="${escapeHtml(p.thumbnail)}" alt="${escapeHtml(p.title)}">
+                    <div class="cart-item-info">
+                        <div class="cart-item-title">${escapeHtml(p.title)}</div>
+                        <div class="cart-item-price">${formatUZS(p.price * item.qty)}</div>
+                        <div class="qty-controls">
+                            <button class="qty-btn" onclick="changeQty(${p.id}, -1)">-</button>
+                            <span>${item.qty}</span>
+                            <button class="qty-btn" onclick="changeQty(${p.id}, 1)">+</button>
+                        </div>
+                    </div>
+                </div>`;
+            }).join("");
+            totalEl.textContent = formatUZS(totalUsd);
+        }
+
+        function checkout() {
+            if (cart.length === 0) return alert("Avval savatga mahsulot qo'shing!");
+            alert("Buyurtmangiz qabul qilindi! Tez orada operator bog'lanadi.");
+            cart = [];
+            saveCart();
+            closeAll();
+        }
+
+        function openQuickView(id) {
+            const p = allProducts.find(x => x.id === id);
+            if (!p) return;
+            document.getElementById("modal-body").innerHTML = `
+                <img class="modal-img" src="${escapeHtml(p.thumbnail)}" alt="${escapeHtml(p.title)}">
+                <div>
+                    <span style="font-size:12px; color:#7000ff; font-weight:700; text-transform:uppercase;">${escapeHtml(p.category)}</span>
+                    <h2 style="margin:6px 0 10px;">${escapeHtml(p.title)}</h2>
+                    <p style="color:#64748b; font-size:14px; margin-bottom:14px;">${escapeHtml(p.description)}</p>
+                    <div style="font-size:22px; font-weight:800; margin-bottom:16px;">${formatUZS(p.price)}</div>
+                    <button class="btn-primary" onclick="addToCart(${p.id}); document.getElementById('quick-modal').classList.remove('active');">Savatga qo'shish</button>
+                </div>
+            `;
+            document.getElementById("overlay").classList.add("active");
+            document.getElementById("quick-modal").classList.add("active");
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            if (typeof AOS !== "undefined") AOS.init({ duration: 600, once: true });
+            loadProducts();
+            setInterval(() => setSlide(currentSlide + 1), 5000);
+
+            document.getElementById("search-input").addEventListener("keyup", (e) => {
+                if (e.key === "Enter") handleSearch();
+            });
+
+            const contactForm = document.getElementById("contact-form");
+            if (contactForm) {
+                contactForm.addEventListener("submit", (e) => {
+                    e.preventDefault();
+                    alert("Xabaringiz yuborildi! Tez orada javob beramiz.");
+                    contactForm.reset();
+                });
+            }
+        });
+    </script>
+</body>
+</html>
